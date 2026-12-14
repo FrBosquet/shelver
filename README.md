@@ -23,6 +23,38 @@ npm run preview
 
 Dependencies are pinned in `package.json`; commit `package-lock.json` with dependency changes.
 
+## Accounts (optional)
+
+Accounts are optional: everything in the editor keeps working without signing in, and covers stay in this browser either way. Accounts are the foundation for a future cover marketplace, where published designs will be stored on the server and downloaded as independent local copies.
+
+- Sign up with email and password, or continue with Google. The sidebar shows **Sign in** / **Create account**, or the signed-in user with **Sign out**.
+- Email sign-ups must confirm their address before signing in; signing in unconfirmed sends a new link. Confirmation links sign the user in and return to the app.
+- **Forgot your password?** emails a one-hour link that opens the app's **Choose a new password** dialog. Resetting the password signs out every session.
+- If the server has no account configuration (or there is no API, as in `npm run preview`), the account controls are hidden.
+
+The server side lives in `server/` ([Better Auth](https://better-auth.com)) and is exposed at `/api/auth/*` by a single Vercel Function (`api/auth.ts`, routed by `vercel.json`). `npm run dev` mounts the same handler in the Vite dev server.
+
+### Local development
+
+No setup is needed: without `DATABASE_URL`, accounts are stored in memory (lost when the dev server restarts) and confirmation/reset emails are printed in the dev server's terminal. Open the app at http://127.0.0.1:5173 so links and cookies match `BETTER_AUTH_URL`.
+
+To use a real database locally, copy `.env.example` to `.env.local`, set `DATABASE_URL` and create the tables:
+
+```sh
+npm run db:migrate
+```
+
+The migration is idempotent; run it again after upgrading Better Auth.
+
+### Deploying on Vercel
+
+1. Add a Neon Postgres database from the Vercel Marketplace (the free plan is enough to start); it sets `DATABASE_URL`.
+2. Set `BETTER_AUTH_URL` (the production URL), `BETTER_AUTH_SECRET`, `RESEND_API_KEY` and `EMAIL_FROM` with a domain verified in Resend.
+3. For Google, create an OAuth client (type *Web application*) in Google Cloud, add `<BETTER_AUTH_URL>/api/auth/callback/google` as an authorized redirect URI and set `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+4. Run `npm run db:migrate` against the production `DATABASE_URL` (for example after `vercel env pull .env.local`).
+
+Missing production variables disable accounts instead of breaking the app; the function logs which ones are missing. Auth requests are only accepted from `BETTER_AUTH_URL`: to sign in on a preview deployment, set `BETTER_AUTH_URL` for the Preview environment to that deployment's URL.
+
 ## Current implementation
 
 - React + TypeScript + Vite, with a Fabric.js canvas.
@@ -94,8 +126,11 @@ src/
   editor/          Fabric adapter, canvas interactions and template inspector
   packages/        Portable ZIP export, validation, and import
   storage/        IndexedDB repository, autosave store, and React subscription
+  account/         Optional sign-in UI and Better Auth client
   App.tsx         Local library and workspace navigation
   styles.css      Application styles
+server/           Better Auth configuration, email, request handler and migrations
+api/auth.ts       Vercel Function serving /api/auth/*
 ```
 
 See [PLAN.md](PLAN.md) for the roadmap and validation criteria.
