@@ -5,6 +5,7 @@ import { TemplateInspector } from './editor/TemplateInspector'
 import { ProjectActions } from './ProjectActions'
 import { ProjectPreview } from './ProjectPreview'
 import { caseFormats, steamCaseFormat } from './domain/caseFormats'
+import { AccountControl } from './account/AccountControl'
 
 const Editor = lazy(() => import('./editor/Editor').then((module) => ({ default: module.Editor })))
 
@@ -101,7 +102,7 @@ export function App() {
           {projects.map((project) => <button key={project.id} className={`nav-item sidebar-cover ${activeId === project.id ? 'active' : ''}`} aria-current={activeId === project.id ? 'page' : undefined} title={project.name || 'Untitled cover'} onClick={() => setActiveId(project.id)}><span aria-hidden="true">▥</span><span className="sidebar-cover-name">{project.name || 'Untitled cover'}</span></button>)}
           {loaded && projects.length === 0 && <p className="sidebar-empty">Your covers will appear here.</p>}
         </nav>
-        <div className="sidebar-bottom"><span className="save-indicator" data-status={status} role="status"><span className="status-dot" />{statusText}</span><p>This browser · This device</p></div>
+        <div className="sidebar-bottom"><AccountControl /><span className="save-indicator" data-status={status} role="status"><span className="status-dot" />{statusText}</span><p>This browser · This device</p></div>
       </aside>
       <main className={activeProject ? 'workspace-main' : undefined}>
         {!activeProject && <header className="topbar"><span>Personal cover studio</span><div className="toolbar-group"><button disabled={!loaded || Boolean(packageBusy)} onClick={() => importInput.current?.click()}>{packageBusy === 'import' ? 'Importing…' : 'Import project'}</button><span className="badge">EARLY BUILD</span></div></header>}

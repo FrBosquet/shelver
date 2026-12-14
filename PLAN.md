@@ -14,6 +14,7 @@ El usuario podrá guardar, duplicar y modificar proyectos y plantillas, y export
 - Interfaz orientada primero a escritorio; idioma por definir, sin requisito de español.
 - React + TypeScript + Vite para la aplicación; Fabric.js para el lienzo.
 - Primera versión sin cuentas ni servidor: archivos procesados en el navegador.
+- Cuentas opcionales (diciembre de 2026) como base de un futuro marketplace de carátulas. Los diseños siguen viviendo en IndexedDB; solo se guardarán en el servidor los que el usuario publique, y descargar uno del marketplace creará una copia local independiente.
 - IndexedDB para guardar proyectos, plantillas e imágenes en ese navegador y dispositivo.
 - Respaldo portable que incluya configuración y assets.
 - Dos catálogos independientes: plantillas de estilo (Switch, Steam/PC, Xbox y otras) y formatos de estuche (medidas de portada, lomo y trasera).
@@ -174,6 +175,8 @@ Primera referencia analizada: [Steam/PC — Chants of Sennaar](docs/references/s
 | IndexedDB | Datos, blobs y migraciones |
 | pdf-lib | PDF con tamaño físico controlado |
 | fflate | Paquetes ZIP portables |
+| Better Auth | Cuentas opcionales: email y contraseña con verificación, Google y sesiones con cookies |
+| Vercel Functions + Neon Postgres | API `/api/auth` y tablas de usuarios y sesiones; Resend para el email transaccional |
 
 La misma composición servirá para vista previa y exportación. Se esperará a cargar imágenes y fuentes antes de exportar.
 
@@ -238,6 +241,15 @@ Criterio de finalización: crear carátulas con estilos Switch, Steam/PC y Xbox 
 
 Criterio de finalización: PNG y PDF coinciden con la composición; el PDF tiene las medidas físicas previstas.
 
+### 5. Cuentas y marketplace
+
+- [x] Registro e inicio de sesión opcionales con email y contraseña (verificación de email y recuperación de contraseña) y con Google. Sin sesión, la app funciona igual que antes.
+- Perfil público del autor.
+- Publicar un diseño como `.coverproject` en Vercel Blob con su ficha en Postgres.
+- Marketplace para explorar diseños publicados y descargarlos como copia local independiente.
+
+Criterio de finalización: un usuario publica un diseño y otro lo descarga, lo edita y lo imprime sin alterar el original.
+
 ## Validación esencial
 
 - Recargar un proyecto conservando textos e imágenes.
@@ -256,8 +268,7 @@ Criterio de finalización: PNG y PDF coinciden con la composición; el PDF tiene
 
 ## Fuera del alcance inicial
 
-- Cuentas, sincronización y colaboración simultánea.
-- Marketplace de plantillas.
+- Sincronización de la biblioteca completa y colaboración simultánea.
 - Generación de imágenes integrada y consumo de APIs de IA.
 - Importación automática de fichas desde tiendas.
 - Historial persistente ilimitado y preimpresión profesional.
