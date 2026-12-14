@@ -48,7 +48,7 @@ The migration is idempotent; run it again after upgrading Better Auth.
 
 ### Deploying on Vercel
 
-1. Add a Neon Postgres database from the Vercel Marketplace (the free plan is enough to start); it sets `DATABASE_URL`.
+1. Add a Neon Postgres database from the Vercel Marketplace (the free plan is enough to start); it sets `DATABASE_URL`. The database lives in Frankfurt (`eu-central-1`), so `vercel.json` runs the functions in the nearby `fra1` region; keep both regions together if either moves.
 2. Set `BETTER_AUTH_URL` (the production URL), `BETTER_AUTH_SECRET`, `RESEND_API_KEY` and `EMAIL_FROM` with a domain verified in Resend.
 3. For Google, create an OAuth client (type *Web application*) in Google Cloud, add `<BETTER_AUTH_URL>/api/auth/callback/google` as an authorized redirect URI and set `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
 4. Run `npm run db:migrate` against the production `DATABASE_URL` (for example after `vercel env pull .env.local`).
