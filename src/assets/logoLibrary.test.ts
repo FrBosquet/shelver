@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { IDBFactory } from 'fake-indexeddb'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { builtinAsset, builtinAssets, defaultImageAssetId, sharedLogos, steamLogoFor } from './logoLibrary'
-import { createSteamProject, workingFormats } from '../domain/steamTemplate'
+import { createSteamProject, steamStyles, workingFormats } from '../domain/steamTemplate'
 import { captureDesignEdits, composeDesign, placementOf, referencedAssetIds } from '../domain/composition'
 import { createProject, pcTemplate } from '../domain/projects'
 import type { ImageElement } from '../domain/types'
@@ -34,8 +34,8 @@ describe('shared SVG logos', () => {
   it('uses contrast-aware real logos in both panels and keeps proportions when changing format', () => {
     let project = createSteamProject()
     const find = (suffix: string) => project.composition.elements.find((element) => element.id.endsWith(suffix))! as ImageElement
-    expect(find('platform:logo')).toMatchObject({ type: 'image', assetId: steamLogoFor('#102637'), fit: 'contain' })
-    expect(find('spine:platform-logo')).toMatchObject({ type: 'image', assetId: steamLogoFor('#ffdb35'), rotation: 90, fit: 'contain' })
+    expect(find('platform:logo')).toMatchObject({ type: 'image', assetId: steamLogoFor(steamStyles.colors.brand), fit: 'contain' })
+    expect(find('spine:platform-logo')).toMatchObject({ type: 'image', assetId: steamLogoFor(steamStyles.colors.spine), rotation: 90, fit: 'contain' })
     expect(project.composition.elements.some((element) => element.type === 'text' && element.text === 'STEAM')).toBe(false)
     project.composition.design!.styles.colors.brand = '#ffffff'
     project.composition.design!.styles.colors.spine = '#000000'
@@ -70,17 +70,22 @@ describe('shared SVG logos', () => {
     expect((await storage.load()).assets).toEqual({})
     const reopened = new WorkspaceStore(storage); await reopened.load()
     expect(reopened.getSnapshot().projects.find((project) => project.id === id)!.composition.elements.at(-1)).toEqual(image)
-    expect(referencedAssetIds(reopened.getSnapshot().projects.find((project) => project.id === steam)!)).toHaveLength(3)
+    expect(referencedAssetIds(reopened.getSnapshot().projects.find((project) => project.id === steam)!).sort())
+      .toEqual(referencedAssetIds(createSteamProject()).sort())
     expect(Object.keys(reopened.getSnapshot().assets)).toEqual(Object.keys(builtinAssets))
     expect(await reopened.getSnapshot().assets[asset.id].blob.text()).toBe(sharedLogos[0].svg)
   })
 
   it('includes SVG bytes in backups and restores into an empty library without asset ID collisions', async () => {
-    const original = createSteamProject()
+    // A light spine makes the cover use both the white and the black logo, plus the default image.
+    const lightSpine = createSteamProject()
+    lightSpine.composition.design!.styles.colors.spine = '#ffdb35'
+    const original = composeDesign(lightSpine)
     const blob = await exportCoverProject(original, {})
     const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
     const manifest = JSON.parse(strFromU8(files['manifest.json']))
-    expect(manifest.assets).toHaveLength(3)
+    expect(manifest.assets.map((descriptor: { id: string }) => descriptor.id).sort())
+      .toEqual([defaultImageAssetId, steamLogoFor('#000000'), steamLogoFor('#ffffff')].sort())
     for (const descriptor of manifest.assets) {
       expect(descriptor.mimeType).toBe('image/svg+xml')
       expect(descriptor.path).toMatch(/\.svg$/)
